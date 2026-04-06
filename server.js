@@ -16,6 +16,26 @@ const FFMPEG_PATH = process.env.FFMPEG_PATH || (
     : 'C:\\Users\\Asus\\AppData\\Local\\Microsoft\\WinGet\\Packages\\Gyan.FFmpeg_Microsoft.Winget.Source_8wekyb3d8bbwe\\ffmpeg-8.1-full_build\\bin\\ffmpeg.exe'
 );
 
+// ── Cookies file setup ─────────────────────────────────────
+// Set YOUTUBE_COOKIES env var on Render with base64-encoded cookies.txt
+// This is the most reliable fix for YouTube's bot detection on server IPs.
+const COOKIES_PATH = path.join(__dirname, 'downloads', 'yt_cookies.txt');
+function setupCookies() {
+  const b64 = process.env.YOUTUBE_COOKIES;
+  if (!b64) return;
+  try {
+    const decoded = Buffer.from(b64, 'base64').toString('utf8');
+    if (!fs.existsSync(path.dirname(COOKIES_PATH))) {
+      fs.mkdirSync(path.dirname(COOKIES_PATH), { recursive: true });
+    }
+    fs.writeFileSync(COOKIES_PATH, decoded, 'utf8');
+    console.log('✅ YouTube cookies loaded from env variable.');
+  } catch (e) {
+    console.warn('⚠️  Failed to write cookies file:', e.message);
+  }
+}
+setupCookies();
+
 // ── CORS ───────────────────────────────────────────────────
 const allowedOrigins = process.env.ALLOWED_ORIGINS
   ? process.env.ALLOWED_ORIGINS.split(',')
@@ -90,16 +110,24 @@ function detectPlatform(url) {
   return 'unknown';
 }
 
-// ── Base yt-dlp args (bot bypass for server IPs) ────────────
-// YouTube blocks data-center IPs using the web client.
-// android + tv_embedded clients bypass this check reliably.
+// ── Bot bypass + cookies for YouTube ──────────────────────
+// Cookies = most reliable fix for "Sign in to confirm" on server IPs
+// Android client = fallback when no cookies available
 function getBotBypassArgs(url) {
   const isYT = /youtube\.com|youtu\.be/.test(url);
   if (!isYT) return [];
-  return [
+
+  const args = [
     '--extractor-args', 'youtube:player_client=android,tv_embedded',
     '--add-headers', 'User-Agent:Mozilla/5.0 (Linux; Android 12; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36',
   ];
+
+  // If cookies file exists (from YOUTUBE_COOKIES env var), use it
+  if (fs.existsSync(COOKIES_PATH)) {
+    args.push('--cookies', COOKIES_PATH);
+  }
+
+  return args;
 }
 
 // ── Cleanup old downloads ──────────────────────────────────
