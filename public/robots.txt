@@ -3,4 +3,4 @@ Allow: /
 Disallow: /api/
 Disallow: /downloads/
 
-Sitemap: https://www.ytmp4download.com/sitemap.xml
+Sitemap: https://www.ytmp4download.online/sitemap.xml
