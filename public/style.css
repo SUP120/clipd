@@ -722,6 +722,74 @@ main, header, footer { position: relative; z-index: 1; }
 .plat-card small  { font-size: 0.74rem; color: var(--text-muted); text-align: center; }
 
 /* =============================================
+   FAQ SECTION
+   ============================================= */
+
+.section-faq {
+  padding: 0 24px 80px;
+}
+
+.section-faq .section-inner {
+  max-width: 680px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  text-align: left;
+}
+
+.faq-item {
+  background: rgba(244,239,223,0.80);
+  border: 1px solid rgba(255,255,255,0.55);
+  border-radius: var(--radius-lg);
+  backdrop-filter: blur(14px);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+}
+
+.faq-item:hover { box-shadow: 0 6px 24px rgba(30,44,30,0.12); }
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 22px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: var(--text-dark);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  user-select: none;
+}
+
+.faq-item summary::-webkit-details-marker { display: none; }
+
+.faq-item summary::after {
+  content: '+';
+  font-size: 1.3rem;
+  font-weight: 300;
+  color: var(--forest-mid);
+  flex-shrink: 0;
+  transition: transform 0.25s;
+}
+
+.faq-item[open] summary::after {
+  transform: rotate(45deg);
+}
+
+.faq-item p {
+  padding: 0 22px 18px;
+  font-size: 0.87rem;
+  color: var(--text-body);
+  line-height: 1.7;
+  border-top: 1px solid rgba(90,120,90,0.12);
+  padding-top: 14px;
+}
+
+/* =============================================
    TRUST STRIP
    ============================================= */
 

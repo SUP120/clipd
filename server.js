@@ -90,6 +90,18 @@ function detectPlatform(url) {
   return 'unknown';
 }
 
+// ── Base yt-dlp args (bot bypass for server IPs) ────────────
+// YouTube blocks data-center IPs using the web client.
+// android + tv_embedded clients bypass this check reliably.
+function getBotBypassArgs(url) {
+  const isYT = /youtube\.com|youtu\.be/.test(url);
+  if (!isYT) return [];
+  return [
+    '--extractor-args', 'youtube:player_client=android,tv_embedded',
+    '--add-headers', 'User-Agent:Mozilla/5.0 (Linux; Android 12; Pixel 6) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/112.0.0.0 Mobile Safari/537.36',
+  ];
+}
+
 // ── Cleanup old downloads ──────────────────────────────────
 function cleanupOldFiles() {
   try {
@@ -119,6 +131,7 @@ app.post('/api/info', rateLimit, (req, res) => {
     '--print', '%(title)s|||%(duration)s|||%(thumbnail)s|||%(uploader)s|||%(view_count)s',
     '--no-warnings',
     '--ffmpeg-location', FFMPEG_PATH,
+    ...getBotBypassArgs(url),
     url,
   ];
 
@@ -170,6 +183,7 @@ app.post('/api/download', rateLimit, (req, res) => {
     '--no-warnings',
     '--restrict-filenames',
     '--ffmpeg-location', FFMPEG_PATH,
+    ...getBotBypassArgs(url),
     '-o', path.join(DOWNLOADS_DIR, `${jobId}.%(ext)s`),
   ];
 
